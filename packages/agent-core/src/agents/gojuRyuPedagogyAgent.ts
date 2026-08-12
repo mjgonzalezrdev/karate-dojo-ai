@@ -1,4 +1,4 @@
-import { callClaude } from "../client";
+import { callClaudeJSON } from "../client";
 import { AgentContext, BloqueClase, FaseMacrociclo } from "../types";
 
 /**
@@ -38,7 +38,17 @@ ${ctx.historialReciente?.length ? `- Historial reciente de clases: ${ctx.histori
 Diseña el bloque de Kihon Kata (técnica base de kata, aislando movimientos clave) y el Bloque Principal (Kata completo / Bunkai / Kumite, el que mejor sirva al objetivo).
 Reparte el tiempo de forma realista: Kihon Kata suele ser más corto que el Bloque Principal.`;
 
-  const raw = await callClaude({ system, prompt, maxTokens: 1500 });
-  const cleaned = raw.replace(/```json|```/g, "").trim();
-  return JSON.parse(cleaned);
+  try {
+    return await callClaudeJSON<{ kihonKata: BloqueClase; bloquePrincipal: BloqueClase }>({
+      system,
+      prompt,
+      maxTokens: 1500,
+    });
+  } catch (err) {
+    throw new Error(
+      `gojuRyuPedagogyAgent: fallo al generar/parsear la respuesta de Claude para Kihon Kata / Bloque Principal. ${
+        (err as Error).message
+      }`
+    );
+  }
 }

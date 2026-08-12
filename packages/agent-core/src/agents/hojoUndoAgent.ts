@@ -1,4 +1,4 @@
-import { callClaude } from "../client";
+import { callClaudeJSON } from "../client";
 import { generateHojoUndo, AtributoObjetivo } from "../skills/generateHojoUndo";
 import { AgentContext, BloqueClase, EjercicioHojoUndo } from "../types";
 
@@ -65,13 +65,21 @@ Ejercicios de Hojo Undo ya seleccionados por el motor determinista (atributo obj
 ${ejerciciosBase.map((e) => `- ${e.nombre} [${e.fuenteCientifica}] (${e.series ?? "-"}x${e.repeticiones ?? "-"}) — ${e.notaTecnica}`).join("\n")}
 `;
 
-  const raw = await callClaude({ system, prompt, maxTokens: 1200 });
-  const cleaned = raw.replace(/```json|```/g, "").trim();
-  const parsed = JSON.parse(cleaned) as {
+  let parsed: {
     jumbiUndo: BloqueClase;
     hojoUndoDescripcion: string;
     hojoUndoTitulo: string;
   };
+
+  try {
+    parsed = await callClaudeJSON({ system, prompt, maxTokens: 1200 });
+  } catch (err) {
+    throw new Error(
+      `hojoUndoAgent: fallo al generar/parsear la respuesta de Claude para Jumbi Undo / Hojo Undo. ${
+        (err as Error).message
+      }`
+    );
+  }
 
   const hojoUndoDuracion = Math.round(entrevista.duracionMinutos * 0.3);
 
